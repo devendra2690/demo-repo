@@ -1,0 +1,93 @@
+{
+  "family": "service-a-with-filebeat",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::654654442461:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::654654442461:role/ecsTaskExecutionRole",
+  "volumes": [
+    {
+      "name": "app-logs"
+    }
+  ],
+  "containerDefinitions": [
+    {
+      "name": "service-a",
+      "image": "654654442461.dkr.ecr.us-east-1.amazonaws.com/service-a",
+      "essential": true,
+      "portMappings": [
+        {
+          "name": "http-8081",
+          "containerPort": 8081,
+          "hostPort": 8081,
+          "protocol": "tcp",
+          "appProtocol": "http"
+        }
+      ],
+      "environment": [
+        {
+          "name": "SPRING_PROFILES_ACTIVE",
+          "value": "prod"
+        },
+        {
+          "name": "SERVICE_NAME",
+          "value": "service-a"
+        },
+        {
+          "name": "demo.service-b.base-url",
+          "value": "http://service-b:8082"
+        }
+      ],
+      "mountPoints": [
+        {
+          "sourceVolume": "app-logs",
+          "containerPath": "/logs",
+          "readOnly": false
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-region": "us-east-1",
+          "awslogs-group": "/ecs/service-a",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    },
+    {
+      "name": "filebeat",
+      "image": "654654442461.dkr.ecr.us-east-1.amazonaws.com/filebeat-sidecar",
+      "essential": false,
+      "mountPoints": [
+        {
+          "sourceVolume": "app-logs",
+          "containerPath": "/logs",
+          "readOnly": true
+        }
+      ],
+      "environment": [
+        {
+          "name": "SERVICE_NAME",
+          "value": "service-a"
+        },
+        {
+          "name": "LOGSTASH_HOST",
+          "value": "logstash"
+        },
+        {
+          "name": "LOGSTASH_PORT",
+          "value": "5044"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-region": "us-east-1",
+          "awslogs-group": "/ecs/filebeat-service-a",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

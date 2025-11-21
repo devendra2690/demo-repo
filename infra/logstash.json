@@ -1,0 +1,47 @@
+{
+  "family": "logstash",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "2048",
+  "executionRoleArn": "arn:aws:iam::654654442461:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::654654442461:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "logstash",
+      "image": "654654442461.dkr.ecr.us-east-1.amazonaws.com/logstash",
+      "essential": true,
+      "portMappings": [
+        {
+          "name": "tcp-5044",
+          "containerPort": 5044,
+          "hostPort": 5044,
+          "protocol": "tcp",
+          "appProtocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "LS_JAVA_OPTS",
+          "value": "-Xms512m -Xmx1024m"
+        },
+        {
+          "name": "OPENSEARCH_HOST",
+          "value": "<<OPENSEARCH_ENDPOINT>>"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-region": "us-east-1",
+          "awslogs-group": "/ecs/logstash",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "command": [
+        "-f",
+        "/usr/share/logstash/pipeline/logstash.conf"
+      ]
+    }
+  ]
+}

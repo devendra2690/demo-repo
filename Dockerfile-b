@@ -1,0 +1,5 @@
+FROM eclipse-temurin:17-jdk-alpine
+WORKDIR /app
+COPY service-b/target/service-b-1.0.0.jar /app/app.jar
+EXPOSE 8082
+ENTRYPOINT ["java","-jar","/app/app.jar"]

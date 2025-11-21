@@ -1,0 +1,24 @@
+filter {
+  json { source => "message" }
+
+  if [mdc] {
+    if [mdc][traceId] {
+      mutate { rename => { "[mdc][traceId]" => "traceId" } }
+    }
+    if [mdc][spanId] {
+      mutate { rename => { "[mdc][spanId]" => "spanId" } }
+    }
+  }
+}
+
+
+aws ecs execute-command \
+  --cluster demo-example \
+  --task arn:aws:ecs:us-east-1:654654442461:task/demo-example/c1e039b87db34e7ca14604dd8fbf76db \
+  --container service-a \
+  --interactive \
+  --command "/bin/sh" \
+  --region us-east-1
+
+
+
